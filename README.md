@@ -1,0 +1,2 @@
+# plataforma-educat
+plataforma educat
