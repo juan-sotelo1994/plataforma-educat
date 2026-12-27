@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% block meta %}{% endblock %}
+    <title>{% block titulo %}Inicio{% endblock %} | Plataforma Educat</title>
+    <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/educat.css') }}">
+</head>
+<body>
+    <header class="barra">
+        <a class="marca" href="{{ url_for('inicio') }}">
+            <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="32" height="32">
+            Plataforma Educat
+        </a>
+        {% if session.rol %}
+        <div class="sesion">
+            <span class="sesion-nombre">{{ session.nombre }}</span>
+            <form method="post" action="{{ url_for('auth.salir') }}">
+                <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                <button class="boton-barra">Salir</button>
+            </form>
+        </div>
+        {% endif %}
+    </header>
+    <main class="contenido {% block clase %}{% endblock %}">
+        {% for tipo, texto in get_flashed_messages(with_categories=true) %}
+        <p class="aviso aviso-{{ tipo }}" role="{{ 'alert' if tipo == 'error' else 'status' }}">{{ texto }}</p>
+        {% endfor %}
+        {% block contenido %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends 'admin/base_admin.html' %}
+{% set activo = 'clientes' %}
+{% block titulo %}Clientes{% endblock %}
+{% block encabezado %}Clientes › {{ {'pendiente': 'Por revisar', 'aprobado': 'Habilitados', 'bloqueado': 'No habilitados'}.get(filtro, 'Todos') }}{% endblock %}
+
+{% macro boton(c, estado, icono, texto, pregunta='') %}
+<form method="post" action="{{ url_for('admin.estado_cliente', cliente_id=c.id) }}" {% if pregunta %}onsubmit="return confirm('{{ pregunta }}')"{% endif %}>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button class="mini-btn {{ estado }}" name="estado" value="{{ estado }}" aria-label="{{ texto }} a {{ c.nombre }}"><i class="fa-solid {{ icono }}"></i> {{ texto }}</button>
+</form>
+{% endmacro %}
+
+{% block contenido %}
+{% if clientes %}
+<label class="search"><i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" id="buscar" placeholder="Buscar por nombre o correo" aria-label="Buscar clientes"></label>
+<div class="table-wrap">
+    <table class="data-table" id="tabla">
+        <thead><tr><th>Cliente</th><th>Se registró</th><th>Solicitudes</th><th>Cuenta</th><th>Acciones</th></tr></thead>
+        <tbody>
+            {% for c in clientes %}
+            <tr>
+                <td class="ancho"><strong>{{ c.nombre }}</strong><div class="sub">{{ c.correo }}</div></td>
+                <td>{{ c.creado_en | fecha }}</td>
+                <td>{{ c.solicitudes }}</td>
+                <td><span class="tag t-{{ c.estado }}">{{ ESTADOS_CLIENTE[c.estado] }}</span></td>
+                <td class="acciones">
+                    {% if c.estado != 'aprobado' %}{{ boton(c, 'aprobado', 'fa-check', 'Habilitar') }}{% endif %}
+                    {% if c.estado != 'bloqueado' %}{{ boton(c, 'bloqueado', 'fa-ban', 'No habilitar', '¿No habilitar esta cuenta? El cliente no podrá entrar hasta que usted la habilite.') }}{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="sin-datos muted-text" id="sin-resultados" hidden>Ningún cliente coincide con la búsqueda.</p>
+</div>
+{% else %}
+<div class="card-vacia"><i class="fa-solid fa-users"></i><p>{{ 'No hay clientes en este estado.' if filtro else 'Aún no hay clientes. Aparecerán aquí cuando alguien cree su cuenta.' }}</p></div>
+{% endif %}
+{% endblock %}

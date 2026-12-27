@@ -1,0 +1,8 @@
+{# Una opción del menú: enlace, texto, icono, cantidad y si es la página actual #}
+{% macro opcion(url, texto, icono, actual, cantidad=none, alerta=false, atributos='') %}
+<a href="{{ url }}" class="item {{ 'active' if actual }}" title="{{ texto }}" {{ atributos }} {% if actual %}aria-current="page"{% endif %}>
+    <i class="fa-solid {{ icono }} item-icon"></i>
+    <span class="label">{{ texto }}</span>
+    {% if cantidad is not none %}<span class="cuenta label {{ 'alerta' if alerta and cantidad }}">{{ cantidad }}</span>{% endif %}
+</a>
+{% endmacro %}

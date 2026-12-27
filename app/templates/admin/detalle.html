@@ -1,0 +1,54 @@
+{% extends 'admin/base_admin.html' %}
+{% from '_solicitud.html' import barra, entrega, linea_historial %}
+{% block titulo %}{{ s.titulo }}{% endblock %}
+{% set activo = 'solicitudes' %}
+{% block encabezado %}Solicitudes › Detalle{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('admin.solicitudes') }}">← Solicitudes</a>
+<section class="tarjeta">
+    <h2 class="titulo-detalle">{{ s.titulo }}</h2>
+    <p class="datos"><span>{{ s.materia }}</span>{{ entrega(s) }}</p>
+    <p class="datos"><span>{{ s.estudiante }}</span><a href="mailto:{{ s.correo }}">{{ s.correo }}</a></p>
+    {{ barra(s.estado) }}
+    <h2>Lo que pide</h2>
+    <p class="texto-libre">{{ s.descripcion }}</p>
+    {% if adjuntos %}
+    <h2 class="separado">PDF adjunto</h2>
+    <ul class="archivos">
+        {% for a in adjuntos %}
+        <li><span><a href="{{ url_for('admin.descargar', solicitud_id=s.id, archivo_id=a.id) }}">{{ a.nombre }}</a> <small>{{ a.tamano | tamano }}</small></span></li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</section>
+{% if archivos %}
+<section class="tarjeta">
+    <h2>Archivos entregados</h2>
+    <ul class="archivos">
+        {% for a in archivos %}
+        <li><span><a href="{{ url_for('admin.descargar', solicitud_id=s.id, archivo_id=a.id) }}">{{ a.nombre }}</a> <small>{{ a.tamano | tamano }}</small></span>
+            <form method="post" action="{{ url_for('admin.eliminar_archivo', solicitud_id=s.id, archivo_id=a.id) }}" onsubmit="return confirm('¿Eliminar este archivo? El cliente ya no podrá descargarlo.')">
+                <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                <button class="boton-eliminar" aria-label="Eliminar {{ a.nombre }}">Eliminar</button>
+            </form></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+<form class="tarjeta formulario" id="actualizar" method="post" enctype="multipart/form-data">
+    <h2>Actualizar estado</h2>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Estado
+        <select name="estado">
+            {% for clave, nombre in ESTADOS.items() %}
+            <option value="{{ clave }}" {% if clave == s.estado %}selected{% endif %}>{{ nombre }}</option>
+            {% endfor %}
+        </select></label>
+    <label>Mensaje para el cliente <small>Opcional</small>
+        <textarea name="mensaje" rows="3" maxlength="2000"></textarea></label>
+    <label>Archivos del trabajo <small>Opcional. Puede elegir varios, máximo {{ MAXIMO_MB }} MB en total. El cliente los ve apenas guarde.</small>
+        <input type="file" name="archivos" multiple data-maximo-mb="{{ MAXIMO_MB }}"></label>
+    <button class="boton">Guardar cambios</button>
+</form>
+{{ linea_historial(historial) }}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'admin/base_admin.html' %}
+{% set activo = 'solicitudes' %}
+{% block titulo %}Solicitudes{% endblock %}
+{% block encabezado %}Solicitudes › {{ ESTADOS.get(filtro, 'Todas') }}{% endblock %}
+{% block contenido %}
+{% if solicitudes %}
+<label class="search"><i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" id="buscar" placeholder="Buscar por título, cliente o materia" aria-label="Buscar solicitudes"></label>
+<div class="table-wrap">
+    <table class="data-table" id="tabla">
+        <thead><tr><th>Trabajo</th><th>Cliente</th><th>Entrega</th><th>Estado</th></tr></thead>
+        <tbody>
+            {% for s in solicitudes %}
+            {% set texto, urgencia = s | plazo %}
+            <tr>
+                <td class="ancho"><a class="link" href="{{ url_for('admin.detalle', solicitud_id=s.id) }}">{{ s.titulo }}</a><div class="sub">{{ s.materia }}</div></td>
+                <td>{{ s.estudiante }}<div class="sub">{{ s.correo }}</div></td>
+                <td>{{ s.fecha_limite | fecha }}{% if texto %}<div><span class="plazo {{ urgencia }}">{{ texto }}</span></div>{% endif %}</td>
+                <td><span class="tag t-{{ s.estado }}">{{ ESTADOS[s.estado] }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="sin-datos muted-text" id="sin-resultados" hidden>Ninguna solicitud coincide con la búsqueda.</p>
+</div>
+{% else %}
+<div class="card-vacia"><i class="fa-solid fa-inbox"></i><p>{{ 'No hay solicitudes en este estado.' if filtro else 'Aún no hay solicitudes. Aparecerán aquí cuando un cliente envíe la primera.' }}</p></div>
+{% endif %}
+{% endblock %}
