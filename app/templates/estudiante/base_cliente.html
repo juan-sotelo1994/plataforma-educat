@@ -1,0 +1,48 @@
+{% extends 'base_panel.html' %}
+{% from '_menu.html' import opcion %}
+{% set iconos = {'curso': 'fa-hourglass-half', 'terminadas': 'fa-circle-check', 'rechazadas': 'fa-ban'} %}
+
+{% block menu %}
+            <details class="group" open>
+                <summary title="Inicio"><i class="fa-solid fa-gauge"></i><span class="label">Inicio</span><i class="fa-solid fa-chevron-right chevron"></i></summary>
+                {{ opcion(url_for('estudiante.inicio'), 'Vista general', 'fa-chart-pie', activo == 'inicio') }}
+            </details>
+            <details class="group" open>
+                <summary title="Pedir un trabajo"><i class="fa-solid fa-pen-to-square"></i><span class="label">Pedir un trabajo</span><i class="fa-solid fa-chevron-right chevron"></i></summary>
+                {{ opcion(url_for('estudiante.nueva'), 'Nueva solicitud', 'fa-plus', false, atributos='data-abrir-solicitud') }}
+            </details>
+            <details class="group" open>
+                <summary title="Mis solicitudes"><i class="fa-solid fa-file-lines"></i><span class="label">Mis solicitudes</span><i class="fa-solid fa-chevron-right chevron"></i></summary>
+                {{ opcion(url_for('estudiante.solicitudes'), 'Todas', 'fa-list', activo == 'solicitudes' and not filtro, cantidades.todas) }}
+                {% for clave, (nombre, _) in VISTAS.items() %}
+                {{ opcion(url_for('estudiante.solicitudes', ver=clave), nombre, iconos[clave], activo == 'solicitudes' and filtro == clave, cantidades[clave]) }}
+                {% endfor %}
+            </details>
+{% endblock %}
+
+{% block ventanas %}
+<dialog class="ventana" id="ventana-solicitud" aria-labelledby="titulo-ventana" {% if abrir_ventana %}data-abierta{% endif %}>
+    <div class="ventana-cabeza">
+        <h2 id="titulo-ventana">Nueva solicitud</h2>
+        <button type="button" class="icon-btn" data-cerrar-ventana aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form class="formulario" method="post" enctype="multipart/form-data" action="{{ url_for('estudiante.nueva') }}">
+        {% if error %}<p class="aviso aviso-error" role="alert">{{ error }}</p>{% endif %}
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label>Título del trabajo
+            <input name="titulo" value="{{ datos.titulo }}" maxlength="{{ LIMITES.titulo }}" required autofocus></label>
+        <label>Materia
+            <input name="materia" value="{{ datos.materia }}" maxlength="{{ LIMITES.materia }}" required></label>
+        <label>¿Qué necesita? <small>Tema, extensión, formato y cualquier indicación importante</small>
+            <textarea name="descripcion" rows="5" maxlength="{{ LIMITES.descripcion }}" required>{{ datos.descripcion }}</textarea></label>
+        <label>¿Para cuándo lo necesita? <small>Fecha y hora de Colombia</small>
+            <input type="datetime-local" name="fecha_limite" value="{{ datos.fecha_limite }}" min="{{ minimo }}" required></label>
+        <label>Adjuntar un PDF <small>Opcional. Por ejemplo, la guía del trabajo. Máximo {{ MAXIMO_PDF_MB }} MB.</small>
+            <input type="file" name="pdf" accept=".pdf,application/pdf" data-maximo-mb="{{ MAXIMO_PDF_MB }}"></label>
+        <div class="ventana-pie">
+            <button type="button" class="boton boton-suave" data-cerrar-ventana>Cancelar</button>
+            <button class="boton">Enviar solicitud</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

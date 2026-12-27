@@ -1,0 +1,60 @@
+{# Marco con menú lateral que comparten el administrador y el cliente #}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Panel{% endblock %} | Plataforma Educat</title>
+    <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/educat.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/panel.css') }}">
+    <script>
+        // El tema se aplica antes de dibujar la página para que no parpadee
+        try { if (localStorage.getItem('panel-tema') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) { }
+    </script>
+</head>
+
+
+
+<body>
+<div class="panel" id="panel">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head">
+            <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="26" height="26">
+            <span class="label">Plataforma Educat</span>
+        </div>
+        <nav class="sidebar-nav" aria-label="Panel">
+            {% block menu %}{% endblock %}
+        </nav>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <div class="main">
+        <header class="topbar">
+            <button type="button" class="icon-btn" id="sidebar-toggle" aria-label="Mostrar u ocultar menú"><i class="fa-solid fa-bars"></i></button>
+            <h1 class="topbar-title">{% block encabezado %}{% endblock %}</h1>
+            <div class="topbar-right">
+                <button type="button" class="icon-btn tema-btn" id="tema-btn" aria-label="Cambiar entre modo claro y oscuro"><i class="fa-solid fa-moon"></i><i class="fa-solid fa-sun"></i></button>
+                <span class="usuario"><i class="fa-solid fa-circle-user"></i> <span class="user-name">{{ session.nombre }}</span></span>
+                <form method="post" action="{{ url_for('auth.salir') }}">
+                    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                    <button class="icon-btn" title="Salir" aria-label="Salir"><i class="fa-solid fa-right-from-bracket"></i></button>
+                </form>
+            </div>
+        </header>
+        <main class="content" {% block refrescar %}{% endblock %}>
+            {% for tipo, texto in get_flashed_messages(with_categories=true) %}
+            <p class="aviso aviso-{{ tipo }}" role="{{ 'alert' if tipo == 'error' else 'status' }}">{{ texto }}</p>
+            {% endfor %}
+            {% block contenido %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% block ventanas %}{% endblock %}
+<script src="{{ url_for('static', filename='js/panel.js') }}"></script>
+</body>
+</html>

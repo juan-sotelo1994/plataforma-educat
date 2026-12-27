@@ -1,0 +1,53 @@
+{% extends 'estudiante/base_cliente.html' %}
+{% import '_graficos.html' as g with context %}
+{% set activo = 'inicio' %}
+{% block titulo %}Vista general{% endblock %}
+{% block encabezado %}Vista general{% endblock %}
+{% block refrescar %}data-refrescar="{{ url_for('estudiante.inicio') }}"{% endblock %}
+{% block contenido %}
+<div class="saludo"><h2>Hola, {{ session.nombre }}</h2><span class="muted-text">{{ (hoy | fecha).split(',')[0] }}</span></div>
+
+<section class="kpis" aria-label="Indicadores de sus solicitudes">
+    {{ g.kpi('fa-inbox', conteos.get('recibido', 0) + conteos.get('en_revision', 0), 'En espera', 'en revisión: ' ~ conteos.get('en_revision', 0), 'kpi-new', url_for('estudiante.solicitudes', ver='curso')) }}
+    {{ g.kpi('fa-pen-ruler', conteos.get('en_proceso', 0), 'En proceso', 'ya se está trabajando', 'kpi-progress', url_for('estudiante.solicitudes', ver='curso')) }}
+    {{ g.kpi('fa-hourglass-half', plazos.pronto, 'Entregas en 48 horas', plazos.vencidas ~ ' con el plazo vencido', 'kpi-danger' if plazos.vencidas else 'kpi-pending', url_for('estudiante.solicitudes', ver='curso')) }}
+    {{ g.kpi('fa-circle-check', conteos.get('terminado', 0), 'Terminadas', 'archivos entregados: ' ~ entregados, 'kpi-ok', url_for('estudiante.solicitudes', ver='terminadas')) }}
+</section>
+
+{% if cantidades.todas %}
+<section class="widgets">
+    {{ g.dona_estados(conteos) }}
+    <article class="widget widget-columna">
+        <h2><i class="fa-solid fa-calendar-day"></i> Próximas entregas</h2>
+        {% for s in proximas %}
+        {% set texto, urgencia = s | plazo %}
+        <a class="fila-lista" href="{{ url_for('estudiante.detalle', solicitud_id=s.id) }}">
+            <span><strong>{{ s.titulo }}</strong><small>{{ ESTADOS[s.estado] }} · {{ s.fecha_limite | fecha }}</small></span>
+            <span class="plazo {{ urgencia }}">{{ texto }}</span>
+        </a>
+        {% else %}
+        <p class="muted-text sin-datos">No tiene entregas pendientes.</p>
+        {% endfor %}
+    </article>
+</section>
+<section class="widgets">
+    <article class="widget widget-columna">
+        <h2><i class="fa-solid fa-bell"></i> Novedades</h2>
+        {% for n in novedades %}
+        <a class="fila-lista" href="{{ url_for('estudiante.detalle', solicitud_id=n.solicitud_id) }}">
+            <span><strong>{{ n.titulo }}</strong>{% if n.mensaje %}{{ n.mensaje | truncate(140) }}{% endif %}<small class="linea">{{ n.creado_en | fecha }}</small></span>
+            <span class="tag t-{{ n.estado }}">{{ ESTADOS[n.estado] }}</span>
+        </a>
+        {% else %}
+        <p class="muted-text sin-datos">Aquí verá los avances y mensajes sobre sus trabajos.</p>
+        {% endfor %}
+    </article>
+</section>
+{% else %}
+<div class="card-vacia">
+    <i class="fa-solid fa-file-pen"></i>
+    <p>Todavía no ha pedido ningún trabajo. Cuéntenos qué necesita y para cuándo.</p>
+    <a class="boton" href="{{ url_for('estudiante.nueva') }}" data-abrir-solicitud>Nueva solicitud</a>
+</div>
+{% endif %}
+{% endblock %}

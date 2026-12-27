@@ -1,0 +1,59 @@
+{# Gráficos de la vista general #}
+
+{# partes = [{'nombre', 'cantidad', 'color'}] #}
+{% macro dona(titulo, partes) %}
+{% set total = partes | sum(attribute='cantidad') %}
+<article class="widget">
+    <svg class="donut" viewBox="0 0 42 42" role="img" aria-label="{{ titulo }}: {{ total }} en total">
+        <circle cx="21" cy="21" r="15.915" class="donut-track"/>
+        {% set ns = namespace(acumulado=0) %}
+        {% for p in partes if p.cantidad %}
+        {% set porcentaje = p.cantidad * 100 / total %}
+        <circle cx="21" cy="21" r="15.915" class="donut-part" stroke="{{ p.color }}"
+                stroke-dasharray="{{ porcentaje }} {{ 100 - porcentaje }}" stroke-dashoffset="{{ 25 - ns.acumulado }}"><title>{{ p.nombre }}: {{ p.cantidad }}</title></circle>
+        {% set ns.acumulado = ns.acumulado + porcentaje %}
+        {% endfor %}
+        <text x="21" y="21.5" class="donut-total">{{ total }}</text>
+        <text x="21" y="26.5" class="donut-label">Total</text>
+    </svg>
+    <div class="legend">
+        <h2>{{ titulo }}</h2>
+        <ul>
+            {% for p in partes %}
+            <li><span class="swatch" style="background: {{ p.color }}"></span><span class="legend-name">{{ p.nombre }}</span><span class="pill">{{ p.cantidad }}</span></li>
+            {% endfor %}
+        </ul>
+    </div>
+</article>
+{% endmacro %}
+
+{# barras = [{'mes', 'valor', 'alto'}] #}
+{% macro barras_mes(titulo, barras) %}
+<article class="widget widget-columna">
+    <h2>{{ titulo }}</h2>
+    {% if barras | sum(attribute='valor') %}
+    <ul class="barras">
+        {% for b in barras %}
+        <li class="columna"><span class="columna-valor">{{ b.valor }}</span><span class="columna-fondo"><span style="height: {{ b.alto }}%"></span></span><span class="columna-mes">{{ b.mes }}</span></li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted-text sin-datos">El gráfico aparece con la primera solicitud.</p>
+    {% endif %}
+</article>
+{% endmacro %}
+
+{% macro kpi(icono, numero, etiqueta, detalle, clase, enlace) %}
+<a href="{{ enlace }}" class="kpi {{ clase }}">
+    <i class="fa-solid {{ icono }}"></i>
+    <span class="kpi-num">{{ numero }}</span>
+    <span class="kpi-label">{{ etiqueta }}<small>{{ detalle }}</small></span>
+</a>
+{% endmacro %}
+
+{# Dona con las solicitudes de cada estado #}
+{% macro dona_estados(conteos) %}
+{% set partes = [] %}
+{% for clave, nombre in ESTADOS.items() %}{% set _ = partes.append({'nombre': nombre, 'cantidad': conteos.get(clave, 0), 'color': COLORES[clave]}) %}{% endfor %}
+{{ dona('Solicitudes por estado', partes) }}
+{% endmacro %}

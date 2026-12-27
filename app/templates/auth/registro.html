@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block titulo %}Crear cuenta{% endblock %}
+{% block clase %}angosto{% endblock %}
+{% block contenido %}
+<form class="tarjeta formulario" method="post">
+    <h1>Crear cuenta</h1>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Nombre completo
+        <input name="nombre" value="{{ nombre }}" autocomplete="name" maxlength="100" required></label>
+    <label>Correo electrónico
+        <input type="email" name="correo" value="{{ correo }}" autocomplete="username" maxlength="200" required></label>
+    <label>Contraseña <small>Mínimo 8 caracteres</small>
+        <input type="password" name="contrasena" autocomplete="new-password" minlength="8" required></label>
+    <button class="boton">Crear cuenta</button>
+    <p class="pie">¿Ya tiene cuenta? <a href="{{ url_for('auth.login') }}">Ingresar</a></p>
+</form>
+{% endblock %}

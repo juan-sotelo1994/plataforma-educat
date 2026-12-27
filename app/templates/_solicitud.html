@@ -1,0 +1,39 @@
+{# Piezas que comparten las pantallas del estudiante y del administrador #}
+
+{% macro barra(estado) %}
+{% if estado == 'rechazado' %}
+<p class="rechazada">Esta solicitud fue rechazada.</p>
+{% else %}
+{% set claves = PASOS | map('first') | list %}
+{% set actual = claves.index(estado) %}
+<ol class="progreso" aria-label="Progreso: {{ ESTADOS[estado] }}">
+    {% for clave, nombre in PASOS %}
+    {% set hecho = loop.index0 < actual or estado == 'terminado' %}
+    <li class="{{ 'hecho' if hecho else 'actual' if loop.index0 == actual }}" {% if loop.index0 == actual %}aria-current="step"{% endif %}>
+        <span class="punto">{{ '✓' if hecho else loop.index }}</span>
+        <span class="paso">{{ nombre }}</span>
+    </li>
+    {% endfor %}
+</ol>
+{% endif %}
+{% endmacro %}
+
+{% macro entrega(s) %}
+{% set texto, urgencia = s | plazo %}
+<span>Entrega: <strong>{{ s.fecha_limite | fecha }}</strong></span>
+{% if texto %}<span class="plazo {{ urgencia }}">{{ texto }}</span>{% endif %}
+{% endmacro %}
+
+{% macro linea_historial(historial) %}
+<section class="tarjeta">
+    <h2>Historial</h2>
+    <ul class="historial">
+        {% for h in historial %}
+        <li>
+            <strong>{{ ESTADOS[h.estado] }}</strong> <time>{{ h.creado_en | fecha }}</time>
+            {% if h.mensaje %}<p class="texto-libre">{{ h.mensaje }}</p>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endmacro %}

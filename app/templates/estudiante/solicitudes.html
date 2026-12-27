@@ -1,0 +1,22 @@
+{% extends 'estudiante/base_cliente.html' %}
+{% from '_solicitud.html' import barra, entrega %}
+{% block titulo %}Mis solicitudes{% endblock %}
+{% set activo = 'solicitudes' %}
+{% block encabezado %}Mis solicitudes › {{ VISTAS[filtro][0] if filtro else 'Todas' }}{% endblock %}
+{# Se actualiza sola para que el estudiante vea los cambios de estado #}
+{% block refrescar %}data-refrescar="{{ url_for('estudiante.solicitudes', ver=filtro) }}"{% endblock %}
+{% block contenido %}
+{% for s in solicitudes %}
+<article class="tarjeta">
+    <h2 class="titulo-solicitud"><a href="{{ url_for('estudiante.detalle', solicitud_id=s.id) }}">{{ s.titulo }}</a></h2>
+    <p class="datos"><span>{{ s.materia }}</span>{{ entrega(s) }}</p>
+    {{ barra(s.estado) }}
+</article>
+{% else %}
+<div class="card-vacia">
+    <i class="fa-solid fa-file-pen"></i>
+    <p>{{ 'No tiene solicitudes en esta sección.' if filtro else 'Todavía no ha pedido ningún trabajo. Cuéntenos qué necesita y para cuándo.' }}</p>
+    <a class="boton" href="{{ url_for('estudiante.nueva') }}" data-abrir-solicitud>Nueva solicitud</a>
+</div>
+{% endfor %}
+{% endblock %}

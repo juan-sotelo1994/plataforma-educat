@@ -1,0 +1,46 @@
+{% extends 'admin/base_admin.html' %}
+{% import '_graficos.html' as g %}
+{% set activo = 'inicio' %}
+{% block titulo %}Vista general{% endblock %}
+{% block encabezado %}Vista general{% endblock %}
+{% block contenido %}
+<div class="saludo"><h2>Hola, {{ session.nombre }}</h2><span class="muted-text">{{ (hoy | fecha).split(',')[0] }}</span></div>
+
+<section class="kpis" aria-label="Indicadores de solicitudes">
+    {{ g.kpi('fa-inbox', conteos.get('recibido', 0), 'Solicitudes nuevas', 'sin revisar', 'kpi-new', url_for('admin.solicitudes', estado='recibido')) }}
+    {{ g.kpi('fa-pen-ruler', conteos.get('en_proceso', 0), 'En proceso', conteos.get('en_revision', 0) ~ ' más en revisión', 'kpi-progress', url_for('admin.solicitudes', estado='en_proceso')) }}
+    {{ g.kpi('fa-hourglass-half', plazos.pronto, 'Entregas en 48 horas', plazos.vencidas ~ ' con el plazo vencido', 'kpi-danger' if plazos.vencidas else 'kpi-pending', url_for('admin.solicitudes')) }}
+    {{ g.kpi('fa-circle-check', conteos.get('terminado', 0), 'Terminadas', 'rechazadas: ' ~ conteos.get('rechazado', 0), 'kpi-ok', url_for('admin.solicitudes', estado='terminado')) }}
+</section>
+
+<section class="widgets">
+    {{ g.dona_estados(conteos) }}
+    {{ g.barras_mes('Solicitudes recibidas por mes', barras) }}
+</section>
+
+<section class="widgets">
+    <article class="widget widget-columna">
+        <h2><i class="fa-solid fa-calendar-day"></i> Próximas entregas</h2>
+        {% for s in proximas %}
+        {% set texto, urgencia = s | plazo %}
+        <a class="fila-lista" href="{{ url_for('admin.detalle', solicitud_id=s.id) }}">
+            <span><strong>{{ s.titulo }}</strong><small>{{ s.estudiante }} · {{ s.fecha_limite | fecha }}</small></span>
+            <span class="plazo {{ urgencia }}">{{ texto }}</span>
+        </a>
+        {% else %}
+        <p class="muted-text sin-datos">No hay entregas pendientes.</p>
+        {% endfor %}
+    </article>
+    <article class="widget widget-columna">
+        <h2><i class="fa-solid fa-user-clock"></i> Clientes por revisar</h2>
+        {% for c in nuevos %}
+        <a class="fila-lista" href="{{ url_for('admin.clientes', estado='pendiente') }}">
+            <span><strong>{{ c.nombre }}</strong><small>{{ c.correo }}</small></span>
+            <small>{{ (c.creado_en | fecha).split(',')[0] }}</small>
+        </a>
+        {% else %}
+        <p class="muted-text sin-datos">No hay cuentas nuevas por revisar.</p>
+        {% endfor %}
+    </article>
+</section>
+{% endblock %}

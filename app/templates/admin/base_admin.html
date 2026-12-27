@@ -1,0 +1,24 @@
+{% extends 'base_panel.html' %}
+{% from '_menu.html' import opcion %}
+{% set iconos = {'recibido': 'fa-inbox', 'en_revision': 'fa-magnifying-glass', 'en_proceso': 'fa-pen-ruler',
+                 'terminado': 'fa-circle-check', 'rechazado': 'fa-ban'} %}
+
+{% block menu %}
+            <details class="group" open>
+                <summary title="Inicio"><i class="fa-solid fa-gauge"></i><span class="label">Inicio</span><i class="fa-solid fa-chevron-right chevron"></i></summary>
+                {{ opcion(url_for('admin.inicio'), 'Vista general', 'fa-chart-pie', activo == 'inicio') }}
+            </details>
+            <details class="group" open>
+                <summary title="Solicitudes"><i class="fa-solid fa-file-lines"></i><span class="label">Solicitudes</span><i class="fa-solid fa-chevron-right chevron"></i></summary>
+                {{ opcion(url_for('admin.solicitudes'), 'Todas', 'fa-list', activo == 'solicitudes' and not filtro, conteos.values() | sum) }}
+                {% for clave, nombre in ESTADOS.items() %}
+                {{ opcion(url_for('admin.solicitudes', estado=clave), nombre, iconos[clave], activo == 'solicitudes' and filtro == clave, conteos.get(clave, 0), clave == 'recibido') }}
+                {% endfor %}
+            </details>
+            <details class="group" open>
+                <summary title="Clientes"><i class="fa-solid fa-users"></i><span class="label">Clientes</span><i class="fa-solid fa-chevron-right chevron"></i></summary>
+                {{ opcion(url_for('admin.clientes'), 'Todos', 'fa-address-book', activo == 'clientes' and not filtro, conteos_clientes.values() | sum) }}
+                {{ opcion(url_for('admin.clientes', estado='pendiente'), 'Por revisar', 'fa-user-clock', activo == 'clientes' and filtro == 'pendiente', conteos_clientes.get('pendiente', 0), true) }}
+                {{ opcion(url_for('admin.clientes', estado='bloqueado'), 'No habilitados', 'fa-user-lock', activo == 'clientes' and filtro == 'bloqueado', conteos_clientes.get('bloqueado', 0)) }}
+            </details>
+{% endblock %}
